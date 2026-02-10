@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desafío de Colores para Niños</title>
+  <style>
+    :root {
+      --primary: #0b73b9;
+      --bg-color: #e0e5ec;
+      --text-color: #444;
+      --danger: #f44336;
+      --success: #4caf50;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--bg-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--text-color);
+      overflow: hidden;
+    }
+
+    .game-container {
+      background: var(--bg-color);
+      padding: 30px;
+      border-radius: 40px;
+      box-shadow: 20px 20px 60px #bebebe, -20px -20px 60px #ffffff;
+      text-align: center;
+      max-width: 550px;
+      width: 95%;
+      position: relative;
+    }
+
+    .btn-back {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      text-decoration: none;
+      color: var(--text-color);
+      font-weight: bold;
+      font-size: 0.8rem;
+      padding: 8px 12px;
+      background: var(--bg-color);
+      border-radius: 12px;
+      box-shadow: 4px 4px 8px #bcbcbc, -4px -4px 8px #ffffff;
+    }
+
+    h1 { font-size: 1.4rem; text-transform: uppercase; margin-top: 25px; color: #333; }
+    #instruction { font-size: 1.1rem; font-weight: bold; margin-bottom: 20px; color: var(--primary); min-height: 1.5em; }
+
+    /* Área de Visualización */
+    .display-area {
+      width: 280px;
+      height: 280px;
+      margin: 0 auto 25px;
+      background: var(--bg-color);
+      border-radius: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 8px 8px 16px #bebebe, inset -8px -8px 16px #ffffff;
+      position: relative;
+    }
+
+    /* Elementos de Juego */
+    .game-element { font-size: 100px; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+    .color-circle { width: 180px; height: 180px; border-radius: 50%; box-shadow: 5px 5px 15px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .shape-element { width: 150px; height: 150px; }
+    
+    .grid-3x3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; width: 80%; }
+    .grid-box { aspect-ratio: 1; border-radius: 15px; cursor: pointer; box-shadow: 4px 4px 8px #bcbcbc, -2px -2px 5px #ffffff; transition: 0.2s; }
+    .grid-box:active { transform: scale(0.95); box-shadow: inset 2px 2px 5px #bcbcbc; }
+
+    .options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+
+    .btn-3d {
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 15px;
+      background: var(--bg-color);
+      cursor: pointer;
+      box-shadow: 6px 6px 12px #bcbcbc, -6px -6px 12px #ffffff;
+      color: var(--text-color);
+      transition: 0.2s;
+      text-transform: uppercase;
+    }
+    .btn-3d:active { box-shadow: inset 4px 4px 8px #bcbcbc, inset -4px -4px 8px #ffffff; transform: translateY(2px); }
+
+    .results-screen { padding: 20px; }
+    .percentage-circle {
+      width: 140px; height: 140px; margin: 20px auto; border-radius: 50%;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      background: var(--bg-color); box-shadow: 10px 10px 20px #bebebe, -10px -10px 20px #ffffff;
+    }
+    .percentage-value { font-size: 2.2rem; font-weight: 900; color: var(--primary); }
+
+    .footer-info { margin-top: 20px; font-weight: bold; opacity: 0.7; font-size: 0.9rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="game-container">
+    <a href="INICIO.HTML" class="btn-back">← SALIR</a>
+
+    <div id="game-view">
+      <h1 id="game-title">Juego de Colores</h1>
+      <p id="instruction">Cargando...</p>
+
+      <div class="display-area" id="main-display">
+        <div id="visual-content" class="game-element"></div>
+      </div>
+
+      <div class="options" id="options-container"></div>
+
+      <div class="footer-info">
+        Juego <span id="level-num">1</span> de 7 | Aciertos: <span id="score">0</span>
+      </div>
+    </div>
+
+    <div id="results-view" class="results-screen hidden">
+      <h1>¡Reto Terminado!</h1>
+      <p>Este es el resultado de tu percepción visual:</p>
+      <div class="percentage-circle">
+        <span class="percentage-value" id="final-percentage">0%</span>
+      </div>
+      <p id="result-message" style="margin-bottom: 20px; font-weight: bold;"></p>
+      <button class="btn-3d" onclick="location.reload()" style="width: 100%;">VOLVER A JUGAR</button>
+    </div>
+  </div>
+
+  <script>
+    const levels = [
+      { id: 1, type: 'number', task: '¿Qué número ves en el círculo?', ans: '12', bg: '#8DC63F', fg: '#F15A24', opts: ['12', '15', '2', 'NO SÉ'] },
+      { id: 2, type: 'shape', task: '¿Qué figura está escondida?', ans: 'CUADRADO', bg: '#0071BC', fg: '#29ABE2', opts: ['CÍRCULO', 'CUADRADO', 'TRIÁNGULO', 'NINGUNA'] },
+      { id: 3, type: 'match', task: '¿Cuál es el mismo color que el cuadro?', ans: 'C', targetColor: '#E63946', opts: ['A', 'B', 'C', 'D'], colors: ['#F4A261', '#2A9D8F', '#E63946', '#A8DADC'] },
+      { id: 4, type: 'odd', task: 'Toca el cuadradito que es diferente', ans: 'target' },
+      { id: 5, type: 'naming', task: '¿Qué color tiene el juguete?', ans: 'VERDE', color: '#39B54A', emoji: '🦖', opts: ['ROJO', 'VERDE', 'AZUL', 'AMARILLO'] },
+      { id: 6, type: 'sort', task: '¿De qué color es la manzana?', ans: 'ROJO', color: '#EA212D', emoji: '🍎', opts: ['MORADO', 'VERDE', 'ROJO', 'NARANJA'] },
+      { id: 7, type: 'animal', task: '¿Qué animal ves en la sombra?', ans: 'CONEJO', bg: '#FBB03B', fg: '#F7931E', emoji: '🐰', opts: ['PATO', 'CONEJO', 'GATO', 'OSO'] }
+    ];
+
+    let currentLevel = 0;
+    let score = 0;
+
+    function initLevel() {
+      const level = levels[currentLevel];
+      const visualContent = document.getElementById('visual-content');
+      const optionsContainer = document.getElementById('options-container');
+      const instruction = document.getElementById('instruction');
+      
+      document.getElementById('level-num').innerText = currentLevel + 1;
+      instruction.innerText = level.task;
+      visualContent.innerHTML = '';
+      optionsContainer.innerHTML = '';
+
+      if (level.type === 'number') {
+        visualContent.innerHTML = `<div class="color-circle" style="background:${level.bg}; color:${level.fg}">${level.ans}</div>`;
+        createButtons(level.opts, level.ans);
+      } 
+      else if (level.type === 'shape') {
+        visualContent.innerHTML = `<div class="color-circle" style="background:${level.bg};"><div style="width:100px; height:100px; background:${level.fg}; border-radius:10px;"></div></div>`;
+        createButtons(level.opts, level.ans);
+      }
+      else if (level.type === 'match') {
+        visualContent.innerHTML = `<div style="width:120px; height:120px; background:${level.targetColor}; border-radius:20px; box-shadow: 5px 5px 15px rgba(0,0,0,0.1);"></div>`;
+        level.opts.forEach((opt, index) => {
+          const btn = document.createElement('button');
+          btn.className = 'btn-3d';
+          btn.style.backgroundColor = level.colors[index];
+          btn.onclick = () => handleAnswer(opt === level.ans, btn);
+          optionsContainer.appendChild(btn);
+        });
+      }
+      else if (level.type === 'odd') {
+        visualContent.className = 'grid-3x3';
+        const colors = ['#F15A24', '#F15A24', '#F15A24', '#F15A24', '#F15A24', '#F15A24', '#F15A24', '#F15A24', '#F15A24'];
+        const targetIdx = Math.floor(Math.random() * 9);
+        colors[targetIdx] = '#F7931E'; // Diferencia sutil
+        colors.forEach((c, idx) => {
+          const box = document.createElement('div');
+          box.className = 'grid-box';
+          box.style.backgroundColor = c;
+          box.onclick = () => handleAnswer(idx === targetIdx, box);
+          visualContent.appendChild(box);
+        });
+      }
+      else if (level.type === 'naming' || level.type === 'sort') {
+        visualContent.innerHTML = `<div style="font-size:120px; filter: drop-shadow(5px 5px 10px rgba(0,0,0,0.1)); color:${level.color}">${level.emoji}</div>`;
+        createButtons(level.opts, level.ans);
+      }
+      else if (level.type === 'animal') {
+        visualContent.innerHTML = `<div class="color-circle" style="background:${level.bg}; color:${level.fg}; font-size:120px;">${level.emoji}</div>`;
+        createButtons(level.opts, level.ans);
+      }
+    }
+
+    function createButtons(opts, correct) {
+      const container = document.getElementById('options-container');
+      opts.forEach(o => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-3d';
+        btn.innerText = o;
+        btn.onclick = () => handleAnswer(o === correct, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(isCorrect, element) {
+      const container = document.getElementById('game-view');
+      container.style.pointerEvents = 'none';
+
+      if(isCorrect) {
+        score++;
+        document.getElementById('score').innerText = score;
+        element.style.backgroundColor = "#4caf50";
+        element.style.color = "white";
+      } else {
+        element.style.backgroundColor = "#f44336";
+        element.style.color = "white";
+      }
+
+      setTimeout(() => {
+        currentLevel++;
+        container.style.pointerEvents = 'auto';
+        if(currentLevel < levels.length) initLevel();
+        else showResults();
+      }, 800);
+    }
+
+    function showResults() {
+      document.getElementById('game-view').classList.add('hidden');
+      document.getElementById('results-view').classList.remove('hidden');
+
+      const errors = levels.length - score;
+      const percentage = Math.round((errors / levels.length) * 100);
+      document.getElementById('final-percentage').innerText = percentage + "%";
+      
+      let msg = "";
+      if(percentage === 0) msg = "¡Increíble! Ves todos los colores perfectamente.";
+      else if(percentage < 30) msg = "Muy bien. Tu visión es bastante normal.";
+      else if(percentage < 60) msg = "Tienes algunas pequeñas dudas con ciertos colores.";
+      else msg = "Parece que te cuesta distinguir algunos colores. ¡Cuéntale a tus papás!";
+      
+      document.getElementById('result-message').innerText = msg;
+    }
+
+    initLevel();
+  </script>
+</body>
+</html>
